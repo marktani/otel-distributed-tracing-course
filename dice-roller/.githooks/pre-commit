@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+echo "Running pre-commit checks: gofmt, go vet, golangci-lint"
+
+# Check formatting
+UNFORMATTED=$(gofmt -l .)
+if [ -n "$UNFORMATTED" ]; then
+  echo "gofmt found issues in:"
+  echo "$UNFORMATTED"
+  echo "Run 'gofmt -s -w .' to fix."
+  exit 1
+fi
+
+# Run go vet
+echo "Running go vet..."
+go vet ./...
+
+if ! command -v golangci-lint >/dev/null 2>&1; then
+  echo "golangci-lint not found. Run 'make install-tools' or install it manually." >&2
+  exit 1
+fi
+
+echo "Running golangci-lint..."
+golangci-lint run ./...
+
+echo "pre-commit checks passed"
